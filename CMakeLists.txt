@@ -21,6 +21,7 @@ qt_add_library(agentcore STATIC
     agent-core/LauncherStore.h
     platform/ISystemInfo.h
     platform/IControl.h
+    platform/IAppLauncher.h
 )
 target_include_directories(agentcore PUBLIC agent-core platform)
 target_link_libraries(agentcore PUBLIC Qt6::Core PRIVATE Qt6::Network Qt6::WebSockets)

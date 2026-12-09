@@ -4,16 +4,13 @@
 //   每 pollMs ──> 清單檔有變 -> 重送 catalog；levels 有變 -> 重送 levels
 //   收到 riserbotd 的訊息（AgentClient::messageReceived）
 //        |  power / volume / brightness / mic / micMute / keys ──> 檢查參數，呼叫 IControl，立刻回報 levels
-//        |  app.launch ──> 用 id 查清單（不認得 -> unknown_id）──> 找不到檔案 -> not_found
-//        |                 ──> QProcess::startDetached 失敗 -> spawn_failed ──> 回 app.launch.result
+//        |  app.launch ──> 用 id 查清單（不認得 -> unknown_id）──> IAppLauncher::exists 否 -> not_found
+//        |                 ──> IAppLauncher::open 失敗 -> spawn_failed ──> 回 app.launch.result
 //        v  不認得的 type 或參數不合法：忽略（協定規定，只記 log）
 #include "AgentController.h"
 
 #include <QDebug>
-#include <QFileInfo>
 #include <QJsonValue>
-#include <QProcess>
-#include <QStandardPaths>
 
 #include "AgentClient.h"
 #include "KeyCombo.h"
@@ -29,15 +26,11 @@ bool percent(const QJsonValue &v, int *out) {
     return true;
 }
 
-// 絕對路徑或相對路徑要真的存在；單純的名稱（calc.exe）要在 PATH 裡找得到。
-bool executableExists(const QString &path) {
-    if (path.contains(QLatin1Char('/')) || path.contains(QLatin1Char('\\'))) return QFileInfo::exists(path);
-    return !QStandardPaths::findExecutable(path).isEmpty();
-}
 }  // namespace
 
-AgentController::AgentController(AgentClient *client, IControl *control, LauncherStore *launcher, QObject *parent, int pollMs)
-    : QObject(parent), m_client(client), m_control(control), m_launcher(launcher) {
+AgentController::AgentController(AgentClient *client, IControl *control, LauncherStore *launcher, IAppLauncher *appLauncher,
+                                 QObject *parent, int pollMs)
+    : QObject(parent), m_client(client), m_control(control), m_launcher(launcher), m_appLauncher(appLauncher) {
     connect(m_client, &AgentClient::stateChanged, this, &AgentController::onState);
     connect(m_client, &AgentClient::messageReceived, this, &AgentController::onMessage);
     m_timer.setInterval(pollMs);
@@ -72,7 +65,10 @@ void AgentController::sendCatalog() {
 
 void AgentController::poll() {
     if (m_client->state() != AgentClient::State::Online) return;
-    if (m_launcher->reloadIfChanged()) sendCatalog();
+    if (m_launcher->reloadIfChanged()) {
+        sendCatalog();
+        emit catalogReloaded();
+    }
     sendLevels();
 }
 
@@ -123,8 +119,8 @@ void AgentController::launch(const QString &id) {
     QString error;
     const LauncherApp *app = m_launcher->find(id);
     if (!app) error = QStringLiteral("unknown_id");
-    else if (!executableExists(app->path)) error = QStringLiteral("not_found");
-    else if (!QProcess::startDetached(app->path, app->args)) error = QStringLiteral("spawn_failed");
+    else if (!m_appLauncher->exists(app->path)) error = QStringLiteral("not_found");
+    else if (!m_appLauncher->open(app->path, app->args)) error = QStringLiteral("spawn_failed");
     QJsonObject result{{QStringLiteral("type"), QStringLiteral("app.launch.result")},
                        {QStringLiteral("id"), id},
                        {QStringLiteral("ok"), error.isEmpty()}};

@@ -12,6 +12,7 @@
 #include "AgentClient.h"
 #include "AgentController.h"
 #include "FakeAgentServer.h"
+#include "IAppLauncher.h"
 #include "KeyCombo.h"
 #include "LauncherStore.h"
 
@@ -30,6 +31,19 @@ public:
     void setMicMuted(bool m) override { current.micMuted = m; calls << QStringLiteral("micMute %1").arg(m); }
     void sendKeys(const QStringList &n) override { calls << QStringLiteral("keys ") + n.join('+'); }
     void power(PowerAction a) override { calls << QStringLiteral("power %1").arg(static_cast<int>(a)); }
+};
+
+class FakeAppLauncher : public IAppLauncher {
+public:
+    QStringList existing;
+    QList<QPair<QString, QStringList>> opened;
+    bool failOpen = false;
+    bool open(const QString &path, const QStringList &args) override {
+        if (failOpen) return false;
+        opened.append({path, args});
+        return true;
+    }
+    bool exists(const QString &path) override { return existing.contains(path); }
 };
 
 QUrl urlFor(quint16 port) { return QUrl(QStringLiteral("ws://127.0.0.1:%1/ws/agent").arg(port)); }
@@ -100,11 +114,7 @@ private slots:
         const QString file = dir.filePath("launcher.json");
         QFile f(file);
         QVERIFY(f.open(QIODevice::WriteOnly));
-#ifdef Q_OS_WIN
-        const QString okPath = "cmd.exe";
-#else
-        const QString okPath = "true";
-#endif
+        const QString okPath = "ok-program";
         const QJsonArray apps{
             QJsonObject{{"id", "ok"}, {"name", "Ok"}, {"icon", "calc"}, {"path", okPath}},
             QJsonObject{{"id", "gone"}, {"name", "Gone"}, {"icon", "calc"}, {"path", "/no/such/program"}}};
@@ -116,9 +126,11 @@ private slots:
         FakeAgentServer server(kToken);
         QVERIFY(server.listen());
         FakeControl control;
+        FakeAppLauncher launcher;
+        launcher.existing = {okPath};
         control.current = {40, 70, false, 20, true};
         AgentClient client(nullptr, kFast);
-        AgentController controller(&client, &control, &store, nullptr, 50);
+        AgentController controller(&client, &control, &store, &launcher, nullptr, 50);
         client.open(urlFor(server.port()), kToken);
         QTRY_VERIFY(!find(server, "levels").isEmpty());
         const QJsonObject lv = find(server, "levels");
@@ -173,6 +185,61 @@ private slots:
                     server.received().last().value("id").toString() == "ok");
         QVERIFY(server.received().last().value("ok").toBool());
         QVERIFY(!server.received().last().contains("error"));
+        QCOMPARE(launcher.opened.size(), 1);
+        QCOMPARE(launcher.opened.at(0).first, okPath);
+    }
+
+    void launchesUriAndLnk() {
+        QTemporaryDir dir;
+        LauncherStore store(dir.filePath("launcher.json"));
+        QVERIFY(store.setApps({LauncherApp{"steam", "Steam", "calc", "steam://open/main", {}},
+                               LauncherApp{"lnk", "Lnk", "calc", "C:\\x\\a.lnk", {}},
+                               LauncherApp{"nohandler", "No", "calc", "nope://x", {}},
+                               LauncherApp{"bad", "Bad", "calc", "bad-program", {"-a"}}}));
+        FakeAgentServer server(kToken);
+        QVERIFY(server.listen());
+        FakeControl control;
+        FakeAppLauncher launcher;
+        launcher.existing = {"steam://open/main", "C:\\x\\a.lnk", "bad-program"};
+        AgentClient client(nullptr, kFast);
+        AgentController controller(&client, &control, &store, &launcher, nullptr, 50);
+        client.open(urlFor(server.port()), kToken);
+        QTRY_VERIFY(!find(server, "launcher.catalog").isEmpty());
+
+        server.sendToClient({{"type", "app.launch"}, {"id", "steam"}});
+        server.sendToClient({{"type", "app.launch"}, {"id", "lnk"}});
+        QTRY_COMPARE(launcher.opened.size(), 2);
+        QCOMPARE(launcher.opened.at(0).first, QStringLiteral("steam://open/main"));
+        QCOMPARE(launcher.opened.at(1).first, QStringLiteral("C:\\x\\a.lnk"));
+
+        int from = server.received().size();
+        server.sendToClient({{"type", "app.launch"}, {"id", "nohandler"}});   // scheme 沒有處理程式
+        QTRY_VERIFY(!find(server, "app.launch.result", from).isEmpty());
+        QCOMPARE(find(server, "app.launch.result", from).value("error").toString(), QStringLiteral("not_found"));
+        QCOMPARE(launcher.opened.size(), 2);
+
+        launcher.failOpen = true;
+        from = server.received().size();
+        server.sendToClient({{"type", "app.launch"}, {"id", "bad"}});
+        QTRY_VERIFY(!find(server, "app.launch.result", from).isEmpty());
+        QCOMPARE(find(server, "app.launch.result", from).value("error").toString(), QStringLiteral("spawn_failed"));
+    }
+
+    void republishSendsCatalogAgain() {
+        QTemporaryDir dir;
+        LauncherStore store(dir.filePath("launcher.json"));
+        QVERIFY(store.setApps({LauncherApp{"a", "A", "calc", "x", {}}}));
+        FakeAgentServer server(kToken);
+        QVERIFY(server.listen());
+        FakeControl control;
+        FakeAppLauncher launcher;
+        AgentClient client(nullptr, kFast);
+        AgentController controller(&client, &control, &store, &launcher, nullptr, 50);
+        client.open(urlFor(server.port()), kToken);
+        QTRY_VERIFY(!find(server, "launcher.catalog").isEmpty());
+        const int n = server.received().size();
+        controller.republishCatalog();
+        QTRY_VERIFY(!find(server, "launcher.catalog", n).isEmpty());
     }
 
     void catalogResentWhenFileChanges() {
@@ -184,8 +251,10 @@ private slots:
         FakeAgentServer server(kToken);
         QVERIFY(server.listen());
         FakeControl control;
+        FakeAppLauncher launcher;
         AgentClient client(nullptr, kFast);
-        AgentController controller(&client, &control, &store, nullptr, 50);
+        AgentController controller(&client, &control, &store, &launcher, nullptr, 50);
+        QSignalSpy reloaded(&controller, &AgentController::catalogReloaded);
         client.open(urlFor(server.port()), kToken);
         QTRY_VERIFY(!find(server, "launcher.catalog").isEmpty());
         const int n = server.received().size();
@@ -195,6 +264,7 @@ private slots:
         f.close();
         QTRY_VERIFY(!find(server, "launcher.catalog", n).isEmpty());
         QCOMPARE(find(server, "launcher.catalog", n).value("apps").toArray().size(), 1);
+        QCOMPARE(reloaded.size(), 1);
     }
 };
 
