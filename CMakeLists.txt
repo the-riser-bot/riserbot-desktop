@@ -17,6 +17,8 @@ qt_add_library(agentcore STATIC
     agent-core/AgentController.h
     agent-core/KeyCombo.cpp
     agent-core/KeyCombo.h
+    agent-core/LauncherModel.cpp
+    agent-core/LauncherModel.h
     agent-core/LauncherStore.cpp
     agent-core/LauncherStore.h
     platform/ISystemInfo.h
