@@ -78,7 +78,10 @@ QIcon TrayIcon::appIcon() {
         font.setPixelSize(qRound(size * 0.62));
         painter.setFont(font);
         painter.setPen(Qt::white);
-        painter.drawText(QRectF(0, 0, size, size), Qt::AlignCenter, QStringLiteral("R"));
+        const QString letter = QStringLiteral("R");
+        const QRectF ink = QFontMetricsF(font).tightBoundingRect(letter);
+        painter.drawText(QPointF((size - ink.width()) / 2 - ink.left(),
+                                (size - ink.height()) / 2 - ink.top()), letter);
         painter.end();
         icon.addPixmap(pixmap);
     }
