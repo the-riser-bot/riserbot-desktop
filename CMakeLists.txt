@@ -48,12 +48,16 @@ if(WIN32)
         platform-win/WinSystemInfo.h
         platform-win/WinControl.cpp
         platform-win/WinControl.h
+        platform-win/WinAppLauncher.cpp
+        platform-win/WinAppLauncher.h
         platform/ISystemInfo.h
         platform/IControl.h
+        platform/IAppLauncher.h
     )
     target_include_directories(platformwin PUBLIC platform-win platform)
+    # WinAppLauncher: ShellExecuteExW (shell32), URI handler lookup in the registry (advapi32)
     # WinControl: Core Audio (ole32), DDC/CI brightness (dxva2), power (powrprof, advapi32), SendInput (user32)
-    target_link_libraries(platformwin PUBLIC Qt6::Core pdh iphlpapi ole32 oleaut32 dxva2 powrprof advapi32 user32)
+    target_link_libraries(platformwin PUBLIC Qt6::Core pdh iphlpapi ole32 oleaut32 dxva2 powrprof advapi32 user32 shell32)
 
     # Desktop GUI. The view models reuse the frontend's Singleton.h; Palette.js is shared, not copied.
     # Widgets is used only for QSystemTrayIcon / QMenu (QApplication is needed for them).
