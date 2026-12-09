@@ -10,8 +10,6 @@
 #include <QRegularExpression>
 
 namespace {
-const int kMaxApps = 24;
-
 bool validId(const QString &s) {
     static const QRegularExpression re(QStringLiteral("^[a-z0-9][a-z0-9_-]{0,31}$"));
     return re.match(s).hasMatch();
@@ -29,6 +27,17 @@ bool validName(const QString &s) {
     return true;
 }
 }  // namespace
+
+bool LauncherStore::isUri(const QString &path) {
+    static const QRegularExpression re(QStringLiteral("^[a-z][a-z0-9+.-]{1,31}://"));
+    return re.match(path).hasMatch();
+}
+
+bool LauncherStore::validApp(const LauncherApp &a) {
+    if (!validId(a.id) || !validName(a.name) || !validIcon(a.icon) || a.path.isEmpty()) return false;
+    // 長得像 URI 卻 scheme 不合法（a://x），不要當成檔名收下
+    return isUri(a.path) || !a.path.contains(QStringLiteral("://"));
+}
 
 void LauncherStore::writeSampleIfMissing() const {
     if (QFileInfo::exists(m_file)) return;
@@ -61,7 +70,7 @@ bool LauncherStore::reload() {
                 for (const QJsonValue &arg : o.value(QStringLiteral("args")).toArray()) a.args << arg.toString();
                 bool dup = false;
                 for (const LauncherApp &x : apps) dup = dup || x.id == a.id;
-                if (!validId(a.id) || !validName(a.name) || !validIcon(a.icon) || a.path.isEmpty() || dup || apps.size() >= kMaxApps) {
+                if (!validApp(a) || dup || apps.size() >= kMaxApps) {
                     qWarning().noquote() << "launcher.json: skipped an invalid, duplicate or surplus entry:" << a.id;
                     continue;
                 }
@@ -86,6 +95,45 @@ bool LauncherStore::reloadIfChanged() {
     const qint64 size = info.exists() ? info.size() : -1;
     if (info.lastModified() == m_mtime && size == m_size) return false;
     return reload();
+}
+
+bool LauncherStore::setApps(const QList<LauncherApp> &apps) {
+    if (apps.size() > kMaxApps) return false;
+    for (int i = 0; i < apps.size(); ++i) {
+        if (!validApp(apps[i])) return false;
+        for (int j = 0; j < i; ++j)
+            if (apps[j].id == apps[i].id) return false;
+    }
+    const QList<LauncherApp> old = m_apps;
+    m_apps = apps;
+    if (save()) return true;
+    m_apps = old;
+    return false;
+}
+
+bool LauncherStore::save() const {
+    QJsonArray arr;
+    for (const LauncherApp &a : m_apps) {
+        QJsonObject o{{QStringLiteral("id"), a.id}, {QStringLiteral("name"), a.name},
+                      {QStringLiteral("icon"), a.icon}, {QStringLiteral("path"), a.path}};
+        if (!a.args.isEmpty()) o.insert(QStringLiteral("args"), QJsonArray::fromStringList(a.args));
+        arr.append(o);
+    }
+    QDir().mkpath(QFileInfo(m_file).absolutePath());
+    const QString tmp = m_file + QStringLiteral(".tmp");
+    QFile f(tmp);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
+    const QByteArray data = QJsonDocument(arr).toJson();
+    const bool wrote = f.write(data) == data.size();
+    f.close();
+    if (!wrote || (QFile::exists(m_file) && !QFile::remove(m_file)) || !QFile::rename(tmp, m_file)) {
+        QFile::remove(tmp);
+        return false;
+    }
+    const QFileInfo info(m_file);
+    m_mtime = info.lastModified();
+    m_size = info.size();
+    return true;
 }
 
 const LauncherApp *LauncherStore::find(const QString &id) const {

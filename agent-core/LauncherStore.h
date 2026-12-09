@@ -4,7 +4,8 @@
 // 檔案格式（JSON 陣列，最多 24 個）：
 //   [{"id":"calc","name":"計算機","icon":"calc","path":"calc.exe","args":[]}]
 // id 為 ^[a-z0-9][a-z0-9_-]{0,31}$；name 1–24 字元；icon 為 device/frontend/icons/ 的檔名（不含 .svg）；
-// path 是可執行檔（絕對路徑，或在 PATH 裡的名稱）；args 可省略。不合法的項目會略過並記 log。
+// path 是可執行檔（絕對路徑，或在 PATH 裡的名稱）、.lnk 捷徑，或 URI（steam://open/main）；args 只對可執行檔有效，可省略。
+// 不合法的項目會略過並記 log。設定頁透過 setApps() 寫回同一個檔案。
 #ifndef RISERBOT_AGENT_LAUNCHERSTORE_H_
 #define RISERBOT_AGENT_LAUNCHERSTORE_H_
 
@@ -23,6 +24,13 @@ class LauncherStore {
 public:
     explicit LauncherStore(const QString &file) : m_file(file) {}
 
+    static constexpr int kMaxApps = 24;
+
+    // path 是 scheme://… 的 URI（scheme 2–32 字元，小寫英數與 +.-）；C:\ 之類的單字母不算。
+    static bool isUri(const QString &path);
+    // 單一項目是否合法（id、name、icon、path）。
+    static bool validApp(const LauncherApp &a);
+
     // 檔案不存在時寫一份範例（計算機、記事本），讓使用者有東西可以改。
     void writeSampleIfMissing() const;
     // 重新讀檔。清單內容有變回傳 true。
@@ -32,15 +40,20 @@ public:
 
     const QList<LauncherApp> &apps() const { return m_apps; }
     const LauncherApp *find(const QString &id) const;
+    // 整份清單換掉並存檔：任一項不合法、id 重複或超過上限就回 false，記憶體與檔案都不變。
+    bool setApps(const QList<LauncherApp> &apps);
     // 給 Pi 的 apps 陣列：只有 id、name、icon。
     QJsonArray catalog() const;
     QString file() const { return m_file; }
 
 private:
+    // 寫暫存檔再 rename；成功後記下修改時間，自己的寫入不會被 reloadIfChanged() 當成外部修改。
+    bool save() const;
+
     QString m_file;
     QList<LauncherApp> m_apps;
-    QDateTime m_mtime;
-    qint64 m_size = -1;
+    mutable QDateTime m_mtime;
+    mutable qint64 m_size = -1;
 };
 
 #endif  // RISERBOT_AGENT_LAUNCHERSTORE_H_

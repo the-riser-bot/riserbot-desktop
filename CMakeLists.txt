@@ -153,6 +153,10 @@ if(RISERBOT_BUILD_TESTS)
     target_link_libraries(tst_agentcontroller PRIVATE agentcore fakeagent Qt6::Test)
     add_test(NAME tst_agentcontroller COMMAND tst_agentcontroller)
 
+    qt_add_executable(tst_launcher tests/tst_launcher.cpp)
+    target_link_libraries(tst_launcher PRIVATE agentcore Qt6::Test)
+    add_test(NAME tst_launcher COMMAND tst_launcher)
+
     if(WIN32)
         qt_add_executable(tst_systeminfo tests/tst_systeminfo.cpp)
         target_link_libraries(tst_systeminfo PRIVATE platformwin Qt6::Test)
