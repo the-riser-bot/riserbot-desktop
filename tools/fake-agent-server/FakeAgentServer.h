@@ -22,6 +22,7 @@ public:
     bool listen(quint16 port = 0);
     void stop();                     // 停止監聽並斷開目前連線
     void dropClient();               // 只斷開目前連線
+    void sendToClient(const QJsonObject &message);   // 推一則訊息給目前連線（模擬 riserbotd 的控制指令）
     quint16 port() const { return m_port; }
     void setMute(bool mute) { m_mute = mute; }   // true = 收到 hello 不回應
 

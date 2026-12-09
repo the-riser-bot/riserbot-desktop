@@ -8,7 +8,7 @@
 //   非截圖：SingleInstance；已有第一個實例 -> notifyPrimary()，回 0（不顯示視窗）
 //        |
 //        v
-//   建立 AgentClient、WinSystemInfo、QML 引擎
+//   建立 AgentClient、WinSystemInfo、WinControl、LauncherStore、AgentController（控制指令）、QML 引擎
 //   ViewModel: attach、setTarget、autoConnect；StatusViewModel.sampled -> sendStatus
 //        |
 //        v
@@ -28,13 +28,19 @@
 #include <QTimer>
 #include <memory>
 
+#include <QDir>
+#include <QStandardPaths>
+
 #include "AgentClient.h"
+#include "AgentController.h"
+#include "LauncherStore.h"
 #include "ConnectionViewModel.h"
 #include "Fonts.h"
 #include "LocaleManager.h"
 #include "SingleInstance.h"
 #include "StatusViewModel.h"
 #include "TrayIcon.h"
+#include "WinControl.h"
 #include "WinSystemInfo.h"
 
 namespace {
@@ -118,6 +124,12 @@ int main(int argc, char *argv[]) {
     // 它持有主視窗的指標，必須在引擎還在時結束。採樣器與客戶端在引擎之前。
     AgentClient client;
     WinSystemInfo sysInfo;
+    WinControl control;
+    // 應用程式清單：%APPDATA%/RiserBot/riserbot-desktop/launcher.json（第一次執行會寫一份範例）
+    LauncherStore launcher(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/launcher.json"));
+    if (!screenshot) launcher.writeSampleIfMissing();
+    launcher.reload();
+    AgentController controller(&client, &control, &launcher);   // 控制指令與 levels、launcher.catalog
     QQmlApplicationEngine engine;
     std::unique_ptr<TrayIcon> tray;
 

@@ -38,6 +38,10 @@ void FakeAgentServer::stop() {
     dropClient();
 }
 
+void FakeAgentServer::sendToClient(const QJsonObject &message) {
+    if (m_client) m_client->sendTextMessage(QString::fromUtf8(QJsonDocument(message).toJson(QJsonDocument::Compact)));
+}
+
 void FakeAgentServer::dropClient() {
     if (m_client) m_client->abort();
 }

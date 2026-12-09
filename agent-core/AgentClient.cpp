@@ -17,7 +17,8 @@
 //   |
 //   |-- ping 計時到期：ping()
 //   |-- pong 看門狗到期（每次 pong 重新計時）：retry("timeout")
-//   |-- sendStatus()：只有 Online 才送出
+//   |-- sendStatus()、sendMessage()：只有 Online 才送出
+//   |-- 收到其他訊息（控制指令）：發出 messageReceived（AgentController 處理）
 //   |
 //   斷線或 errorOccurred -> retry("closed")（曾 Online）或 retry("unreachable")
 //   hello 計時到期       -> retry("timeout")
@@ -107,6 +108,11 @@ void AgentClient::sendStatus(const SystemSample &s) {
         {QStringLiteral("gpuTemp"), tempValue(s.gpuTemp)},
     };
     m_socket->sendTextMessage(toCompactText(status));
+}
+
+void AgentClient::sendMessage(const QJsonObject &message) {
+    if (m_state != State::Online || !m_socket) return;
+    m_socket->sendTextMessage(toCompactText(message));
 }
 
 void AgentClient::connectNow() {
@@ -206,7 +212,10 @@ void AgentClient::onText(const QString &text) {
             return;
         }
         qWarning() << "riserbotd error:" << code;
+        return;
     }
+
+    if (m_state == State::Online) emit messageReceived(msg);
 }
 
 void AgentClient::setState(State state, const QString &error) {

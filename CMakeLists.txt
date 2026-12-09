@@ -13,7 +13,14 @@ add_compile_definitions(RISERBOT_VERSION="${PROJECT_VERSION}")
 qt_add_library(agentcore STATIC
     agent-core/AgentClient.cpp
     agent-core/AgentClient.h
+    agent-core/AgentController.cpp
+    agent-core/AgentController.h
+    agent-core/KeyCombo.cpp
+    agent-core/KeyCombo.h
+    agent-core/LauncherStore.cpp
+    agent-core/LauncherStore.h
     platform/ISystemInfo.h
+    platform/IControl.h
 )
 target_include_directories(agentcore PUBLIC agent-core platform)
 target_link_libraries(agentcore PUBLIC Qt6::Core PRIVATE Qt6::Network Qt6::WebSockets)
@@ -36,10 +43,14 @@ if(WIN32)
     qt_add_library(platformwin STATIC
         platform-win/WinSystemInfo.cpp
         platform-win/WinSystemInfo.h
+        platform-win/WinControl.cpp
+        platform-win/WinControl.h
         platform/ISystemInfo.h
+        platform/IControl.h
     )
     target_include_directories(platformwin PUBLIC platform-win platform)
-    target_link_libraries(platformwin PUBLIC pdh iphlpapi)
+    # WinControl: Core Audio (ole32), DDC/CI brightness (dxva2), power (powrprof, advapi32), SendInput (user32)
+    target_link_libraries(platformwin PUBLIC Qt6::Core pdh iphlpapi ole32 oleaut32 dxva2 powrprof advapi32 user32)
 
     # Desktop GUI. The view models reuse the frontend's Singleton.h; Palette.js is shared, not copied.
     # Widgets is used only for QSystemTrayIcon / QMenu (QApplication is needed for them).
@@ -137,6 +148,10 @@ if(RISERBOT_BUILD_TESTS)
     qt_add_executable(tst_agentclient tests/tst_agentclient.cpp)
     target_link_libraries(tst_agentclient PRIVATE agentcore fakeagent Qt6::Test)
     add_test(NAME tst_agentclient COMMAND tst_agentclient)
+
+    qt_add_executable(tst_agentcontroller tests/tst_agentcontroller.cpp)
+    target_link_libraries(tst_agentcontroller PRIVATE agentcore fakeagent Qt6::Test)
+    add_test(NAME tst_agentcontroller COMMAND tst_agentcontroller)
 
     if(WIN32)
         qt_add_executable(tst_systeminfo tests/tst_systeminfo.cpp)

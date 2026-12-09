@@ -4,6 +4,7 @@
 #ifndef RISERBOT_AGENT_AGENTCLIENT_H_
 #define RISERBOT_AGENT_AGENTCLIENT_H_
 
+#include <QJsonObject>
 #include <QObject>
 #include <QString>
 #include <QTimer>
@@ -41,6 +42,8 @@ public:
     void close();
     // 送一筆 status；未 Online 時丟棄。
     void sendStatus(const SystemSample &s);
+    // 送一則任意訊息（levels、launcher.catalog 等，控制功能用）；未 Online 時丟棄。
+    void sendMessage(const QJsonObject &message);
 
     State state() const { return m_state; }
     // 最近一次失敗的代碼，空字串 = 沒有：協定的 error code，或 unreachable / timeout / closed。
@@ -48,6 +51,8 @@ public:
 
 signals:
     void stateChanged();
+    // Online 之後收到的、握手與錯誤以外的訊息（riserbotd 的控制指令）。
+    void messageReceived(const QJsonObject &message);
 
 private:
     void connectNow();
