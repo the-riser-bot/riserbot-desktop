@@ -7,6 +7,7 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSaveFile>
 #include <QRegularExpression>
 
 namespace {
@@ -120,16 +121,10 @@ bool LauncherStore::save() const {
         arr.append(o);
     }
     QDir().mkpath(QFileInfo(m_file).absolutePath());
-    const QString tmp = m_file + QStringLiteral(".tmp");
-    QFile f(tmp);
-    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
+    QSaveFile f(m_file);   // 寫到暫存檔，commit() 時才換掉原檔；失敗時原檔不動
+    if (!f.open(QIODevice::WriteOnly)) return false;
     const QByteArray data = QJsonDocument(arr).toJson();
-    const bool wrote = f.write(data) == data.size();
-    f.close();
-    if (!wrote || (QFile::exists(m_file) && !QFile::remove(m_file)) || !QFile::rename(tmp, m_file)) {
-        QFile::remove(tmp);
-        return false;
-    }
+    if (f.write(data) != data.size() || !f.commit()) return false;
     const QFileInfo info(m_file);
     m_mtime = info.lastModified();
     m_size = info.size();

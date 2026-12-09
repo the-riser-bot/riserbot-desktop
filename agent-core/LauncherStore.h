@@ -47,7 +47,7 @@ public:
     QString file() const { return m_file; }
 
 private:
-    // 寫暫存檔再 rename；成功後記下修改時間，自己的寫入不會被 reloadIfChanged() 當成外部修改。
+    // 用 QSaveFile 原子寫入；成功後記下修改時間，自己的寫入不會被 reloadIfChanged() 當成外部修改。
     bool save() const;
 
     QString m_file;

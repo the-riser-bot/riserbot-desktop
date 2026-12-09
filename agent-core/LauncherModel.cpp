@@ -45,7 +45,7 @@ QVariant LauncherModel::data(const QModelIndex &index, int role) const {
 }
 
 QHash<int, QByteArray> LauncherModel::roleNames() const {
-    return {{IdRole, "id"}, {NameRole, "name"}, {IconRole, "icon"}, {PathRole, "path"}, {ArgsRole, "args"}};
+    return {{IdRole, "appId"}, {NameRole, "name"}, {IconRole, "icon"}, {PathRole, "path"}, {ArgsRole, "args"}};
 }
 
 void LauncherModel::setError(const QString &error) {

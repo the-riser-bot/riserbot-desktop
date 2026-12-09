@@ -1,4 +1,4 @@
-// 主視窗（框架）：上方標題列（齒輪、「RiserBot - 分類」、連線狀態圖示），左側導覽卡，右側內容卡放三個分頁。
+// 主視窗（框架）：上方標題列（齒輪、「RiserBot - 分類」、連線狀態圖示），左側導覽卡，右側內容卡放四個分頁。
 // 配色取自 device/frontend 的 Palette.js（藍色，跟隨系統深淺）。
 import QtQuick
 import QtQuick.Controls
@@ -15,7 +15,7 @@ ApplicationWindow {
     // 起始分頁（--page，供截圖用）與目前分頁
     property int startPage: 0
     property int page: startPage
-    readonly property var pageTitles: [qsTr("Connection"), qsTr("This PC"), qsTr("General")]
+    readonly property var pageTitles: [qsTr("Connection"), qsTr("This PC"), qsTr("General"), qsTr("Quick launch")]
 
     width: 800
     height: 480
@@ -98,6 +98,7 @@ ApplicationWindow {
             ConnectionPage { roles: win.roles }
             PcPage { roles: win.roles }
             GeneralPage { roles: win.roles }
+            LauncherPage { roles: win.roles }
         }
     }
 }

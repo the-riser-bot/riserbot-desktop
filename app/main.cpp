@@ -8,7 +8,7 @@
 //   非截圖：SingleInstance；已有第一個實例 -> notifyPrimary()，回 0（不顯示視窗）
 //        |
 //        v
-//   建立 AgentClient、WinSystemInfo、WinControl、LauncherStore、AgentController（控制指令）、QML 引擎
+//   建立 AgentClient、WinSystemInfo、WinControl、LauncherStore、WinAppLauncher、LauncherModel（設定頁）、AgentController（控制指令）、QML 引擎
 //   ViewModel: attach、setTarget、autoConnect；StatusViewModel.sampled -> sendStatus
 //        |
 //        v
@@ -22,6 +22,7 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QQmlApplicationEngine>
+#include <QtQml/qqml.h>
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QSystemTrayIcon>
@@ -33,6 +34,7 @@
 
 #include "AgentClient.h"
 #include "AgentController.h"
+#include "LauncherModel.h"
 #include "LauncherStore.h"
 #include "ConnectionViewModel.h"
 #include "Fonts.h"
@@ -40,6 +42,7 @@
 #include "SingleInstance.h"
 #include "StatusViewModel.h"
 #include "TrayIcon.h"
+#include "WinAppLauncher.h"
 #include "WinControl.h"
 #include "WinSystemInfo.h"
 
@@ -129,7 +132,12 @@ int main(int argc, char *argv[]) {
     LauncherStore launcher(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/launcher.json"));
     if (!screenshot) launcher.writeSampleIfMissing();
     launcher.reload();
-    AgentController controller(&client, &control, &launcher);   // 控制指令與 levels、launcher.catalog
+    WinAppLauncher appLauncher;
+    LauncherModel launcherModel(&launcher, &appLauncher);   // 設定頁（QML 的 Launcher）
+    AgentController controller(&client, &control, &launcher, &appLauncher);   // 控制指令與 levels、launcher.catalog
+    QObject::connect(&launcherModel, &LauncherModel::changed, &controller, &AgentController::republishCatalog);
+    QObject::connect(&controller, &AgentController::catalogReloaded, &launcherModel, &LauncherModel::reloadFromStore);
+    qmlRegisterSingletonInstance("RiserBotDesktop", 1, 0, "Launcher", &launcherModel);
     QQmlApplicationEngine engine;
     std::unique_ptr<TrayIcon> tray;
 

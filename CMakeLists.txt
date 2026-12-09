@@ -102,6 +102,9 @@ if(WIN32)
         app/qml/ConnectionPage.qml
         app/qml/PcPage.qml
         app/qml/GeneralPage.qml
+        app/qml/LauncherPage.qml
+        app/qml/LauncherEditDialog.qml
+        app/qml/IconButton.qml
         app/qml/FieldBox.qml
         app/qml/FilledComboBox.qml
         app/qml/UsageBar.qml
