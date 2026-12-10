@@ -211,6 +211,7 @@ private slots:
         QTRY_COMPARE(launcher.opened.size(), 2);
         QCOMPARE(launcher.opened.at(0).first, QStringLiteral("steam://open/main"));
         QCOMPARE(launcher.opened.at(1).first, QStringLiteral("C:\\x\\a.lnk"));
+        QTRY_VERIFY(server.received().last().value("id").toString() == "lnk");
 
         int from = server.received().size();
         server.sendToClient({{"type", "app.launch"}, {"id", "nohandler"}});   // scheme 沒有處理程式
