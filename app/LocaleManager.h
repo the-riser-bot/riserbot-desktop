@@ -36,6 +36,7 @@ signals:
 private:
     void installTranslator(const QString &locale);
 
+    QTranslator m_qtTranslator;  // Qt 內建元件的字串（對話框按鈕等）
     QTranslator m_translator;
     QQmlEngine *m_engine = nullptr;
     QString m_locale;
