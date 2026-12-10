@@ -19,6 +19,7 @@
 //   |-- ping 計時到期：ping()
 //   |-- pong 看門狗到期（每次 pong 重新計時）：retry("timeout")
 //   |-- sendStatus()、sendMessage()：只有 Online 才送出
+//   |-- 每則收發的訊息都發出 traffic（token 遮蔽後）
 //   |-- 收到其他訊息（控制指令）：發出 messageReceived（AgentController 處理）
 //   |
 //   斷線或 errorOccurred -> retry("closed")（曾 Online）或 retry("unreachable")
@@ -126,12 +127,20 @@ void AgentClient::sendStatus(const SystemSample &s) {
         {QStringLiteral("cpuTemp"), tempValue(s.cpuTemp)},
         {QStringLiteral("gpuTemp"), tempValue(s.gpuTemp)},
     };
-    m_socket->sendTextMessage(toCompactText(status));
+    send(status);
 }
 
 void AgentClient::sendMessage(const QJsonObject &message) {
     if (m_state != State::Online || !m_socket) return;
+    send(message);
+}
+
+// 所有送出的訊息都經過這裡，紀錄才不會漏。呼叫前要確定 m_socket 存在。
+void AgentClient::send(const QJsonObject &message) {
     m_socket->sendTextMessage(toCompactText(message));
+    QJsonObject shown = message;
+    if (shown.contains(QStringLiteral("token"))) shown.insert(QStringLiteral("token"), QStringLiteral("***"));
+    emit traffic(true, toCompactText(shown));
 }
 
 void AgentClient::connectNow() {
@@ -150,7 +159,7 @@ void AgentClient::connectNow() {
             {QStringLiteral("token"), m_token},
             {QStringLiteral("version"), QStringLiteral(RISERBOT_VERSION)},
         };
-        socket->sendTextMessage(toCompactText(hello));
+        send(hello);
     });
     connect(socket, &QWebSocket::textMessageReceived, this, [this, socket](const QString &text) {
         if (m_socket == socket) onText(text);
@@ -200,6 +209,11 @@ void AgentClient::fail(const QString &error) {
 }
 
 void AgentClient::onText(const QString &text) {
+    // 伺服器不該回傳 token；萬一有，也不讓它出現在紀錄裡。
+    QString shown = text;
+    if (!m_token.isEmpty()) shown.replace(m_token, QStringLiteral("***"));
+    emit traffic(false, shown);
+
     QJsonParseError parseError;
     const QJsonDocument doc = QJsonDocument::fromJson(text.toUtf8(), &parseError);
     if (parseError.error != QJsonParseError::NoError || !doc.isObject()) return;

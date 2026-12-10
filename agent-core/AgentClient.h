@@ -57,9 +57,12 @@ signals:
     void stateChanged();
     // Online 之後收到的、握手與錯誤以外的訊息（riserbotd 的控制指令）。
     void messageReceived(const QJsonObject &message);
+    // 每一則送出或收到的文字訊息（除錯畫面用）；text 裡的 token 已遮蔽。不含 ping/pong。
+    void traffic(bool sent, const QString &text);
 
 private:
     void connectNow();
+    void send(const QJsonObject &message);
     void dropSocket();
     void retry(const QString &error);
     void fail(const QString &error);

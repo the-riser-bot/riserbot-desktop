@@ -156,6 +156,23 @@ private slots:
         QCOMPARE(client.state(), State::Connecting);
     }
 
+    void trafficReportsBothDirectionsWithoutTheToken() {
+        FakeAgentServer server(kToken);
+        QVERIFY(server.listen());
+        AgentClient client(nullptr, kFast);
+        QSignalSpy spy(&client, &AgentClient::traffic);
+        client.open(urlFor(server.port()), kToken);
+        QTRY_COMPARE(client.state(), State::Online);
+        QVERIFY(spy.size() >= 2);
+        QCOMPARE(spy.at(0).at(0).toBool(), true);    // hello 是送出
+        QVERIFY(spy.at(0).at(1).toString().contains(QStringLiteral("\"hello\"")));
+        QCOMPARE(spy.at(1).at(0).toBool(), false);   // hello.ack 是收到
+        QVERIFY(spy.at(1).at(1).toString().contains(QStringLiteral("hello.ack")));
+        for (const auto &call : spy) QVERIFY(!call.at(1).toString().contains(kToken));
+        // 遮蔽只影響紀錄，伺服器收到的仍是真的 token
+        QCOMPARE(server.received().value(0).value("token").toString(), kToken);
+    }
+
     void closeStopsRetrying() {
         FakeAgentServer server(kToken);
         QVERIFY(server.listen());
