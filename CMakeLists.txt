@@ -135,6 +135,7 @@ if(WIN32)
             app/StatusViewModel.cpp
             app/LocaleManager.h
             app/LocaleManager.cpp
+            app/LauncherQml.h
     )
 
     qt_add_translations(riserbot-desktop

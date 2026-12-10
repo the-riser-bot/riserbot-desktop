@@ -22,7 +22,6 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QQmlApplicationEngine>
-#include <QtQml/qqml.h>
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QSystemTrayIcon>
@@ -35,6 +34,7 @@
 #include "AgentClient.h"
 #include "AgentController.h"
 #include "LauncherModel.h"
+#include "LauncherQml.h"
 #include "LauncherStore.h"
 #include "ConnectionViewModel.h"
 #include "Fonts.h"
@@ -137,7 +137,7 @@ int main(int argc, char *argv[]) {
     AgentController controller(&client, &control, &launcher, &appLauncher);   // 控制指令與 levels、launcher.catalog
     QObject::connect(&launcherModel, &LauncherModel::changed, &controller, &AgentController::republishCatalog);
     QObject::connect(&controller, &AgentController::catalogReloaded, &launcherModel, &LauncherModel::reloadFromStore);
-    qmlRegisterSingletonInstance("RiserBotDesktop", 1, 0, "Launcher", &launcherModel);
+    LauncherQml::s_instance = &launcherModel;
     QQmlApplicationEngine engine;
     std::unique_ptr<TrayIcon> tray;
 
