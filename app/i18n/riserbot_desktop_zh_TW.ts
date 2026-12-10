@@ -113,9 +113,37 @@
     </message>
 </context>
 <context>
+    <name>DebugPage</name>
+    <message>
+        <location filename="../qml/DebugPage.qml" line="+24"/>
+        <source>Hide status</source>
+        <translation>隱藏 status</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Resume</source>
+        <translation>繼續</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Pause</source>
+        <translation>暫停</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Clear</source>
+        <translation>清除</translation>
+    </message>
+    <message>
+        <location line="+59"/>
+        <source>No messages yet.</source>
+        <translation>還沒有任何訊息。</translation>
+    </message>
+</context>
+<context>
     <name>GeneralPage</name>
     <message>
-        <location filename="../qml/GeneralPage.qml" line="+26"/>
+        <location filename="../qml/GeneralPage.qml" line="+31"/>
         <location line="+7"/>
         <source>Language</source>
         <translation>語言</translation>
@@ -126,7 +154,7 @@
         <translation>本應用程式的介面語言。</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+29"/>
         <source>About</source>
         <translation>關於</translation>
     </message>
@@ -137,9 +165,17 @@
     </message>
 </context>
 <context>
+    <name>LanguageDialog</name>
+    <message>
+        <location filename="../qml/LanguageDialog.qml" line="+15"/>
+        <source>Language</source>
+        <translation>語言</translation>
+    </message>
+</context>
+<context>
     <name>LauncherEditDialog</name>
     <message>
-        <location filename="../qml/LauncherEditDialog.qml" line="+61"/>
+        <location filename="../qml/LauncherEditDialog.qml" line="+58"/>
         <source>Add app</source>
         <translation>新增應用程式</translation>
     </message>
@@ -149,7 +185,7 @@
         <translation>編輯應用程式</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+4"/>
         <source>Choose a program or shortcut</source>
         <translation>選擇程式或捷徑</translation>
     </message>
@@ -328,7 +364,7 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="+18"/>
+        <location filename="../qml/Main.qml" line="+19"/>
         <source>Connection</source>
         <translation>連線</translation>
     </message>
@@ -346,6 +382,11 @@
         <location line="+0"/>
         <source>Quick launch</source>
         <translation>快速啟動</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Debug</source>
+        <translation>除錯</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -380,21 +421,26 @@
         <source>Quick launch</source>
         <translation>快速啟動</translation>
     </message>
+    <message>
+        <location line="+1"/>
+        <source>Debug</source>
+        <translation>除錯</translation>
+    </message>
 </context>
 <context>
     <name>PcInfoCard</name>
     <message>
-        <location filename="../qml/PcInfoCard.qml"/>
+        <location filename="../qml/PcInfoCard.qml" line="+28"/>
         <source>PC info</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/PcInfoCard.qml"/>
+        <location line="+7"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">名稱</translation>
     </message>
     <message>
-        <location filename="../qml/PcInfoCard.qml"/>
+        <location line="+4"/>
         <source>System</source>
         <translation type="unfinished"></translation>
     </message>
@@ -402,7 +448,7 @@
 <context>
     <name>PcPage</name>
     <message>
-        <location filename="../qml/PcPage.qml" line="+28"/>
+        <location filename="../qml/PcPage.qml" line="+36"/>
         <source>CPU</source>
         <translation>CPU</translation>
     </message>
@@ -436,6 +482,39 @@
         <location line="-1"/>
         <source>Upload</source>
         <translation>上傳</translation>
+    </message>
+</context>
+<context>
+    <name>StatusPanel</name>
+    <message>
+        <location filename="../qml/StatusPanel.qml" line="+56"/>
+        <source>Uptime %1</source>
+        <translation>已連線 %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Sent %1</source>
+        <translation>送出 %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Received %1</source>
+        <translation>收到 %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Last received %1</source>
+        <translation>最後收到 %1</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Error: %1</source>
+        <translation>錯誤：%1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>No errors</source>
+        <translation>沒有錯誤</translation>
     </message>
 </context>
 <context>

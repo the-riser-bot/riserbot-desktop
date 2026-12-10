@@ -41,6 +41,7 @@
 #include "LocaleManager.h"
 #include "SingleInstance.h"
 #include "StatusViewModel.h"
+#include "TrafficLog.h"
 #include "TrayIcon.h"
 #include "WinAppLauncher.h"
 #include "WinControl.h"
@@ -70,7 +71,7 @@ int main(int argc, char *argv[]) {
     const QCommandLineOption screenshotOpt(QStringLiteral("screenshot"),
                                            QStringLiteral("3 秒後存成 PNG 並結束。"), QStringLiteral("file"));
     const QCommandLineOption pageOpt(QStringLiteral("page"),
-                                     QStringLiteral("起始分頁：0 連線、1 這台電腦、2 一般（只作用於本次）。"),
+                                     QStringLiteral("起始分頁：0 連線、1 這台電腦、2 一般、3 快速啟動、4 除錯（只作用於本次）。"),
                                      QStringLiteral("n"));
     QCommandLineParser parser;
     parser.addHelpOption();
@@ -86,8 +87,8 @@ int main(int argc, char *argv[]) {
     const bool pageSet = parser.isSet(pageOpt);
     const QString pageValue = parser.value(pageOpt);
     const int startPage = pageSet ? pageValue.toInt() : 0;
-    if (pageSet && (pageValue != QLatin1String("0") && pageValue != QLatin1String("1") && pageValue != QLatin1String("2"))) {
-        qCritical().noquote() << "bad --page" << pageValue << "(use 0, 1 or 2)";
+    if (pageSet && !QStringList{"0", "1", "2", "3", "4"}.contains(pageValue)) {
+        qCritical().noquote() << "bad --page" << pageValue << "(use 0 to 4)";
         return 2;
     }
     const bool portSet = parser.isSet(portOpt);
@@ -147,6 +148,9 @@ int main(int argc, char *argv[]) {
     locale->setTransient(langSet || screenshot);
     if (langSet)
         locale->setLocale(lang);
+
+    // 要在 autoConnect() 之前綁定，第一則 hello 才記得到。
+    TrafficLog::instance()->attach(&client);
 
     ConnectionViewModel *conn = ConnectionViewModel::instance();
     conn->attach(&client);

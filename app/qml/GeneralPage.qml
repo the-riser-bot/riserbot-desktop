@@ -1,4 +1,4 @@
-// 一般頁：介面語言（右側下拉選單，繁體中文／English）與關於（顯示版本號，來自 Qt.application.version）。
+// 一般頁：介面語言（右側按鈕開啟 LanguageDialog 選擇）與關於（顯示版本號，來自 Qt.application.version）。
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -14,6 +14,11 @@ Flickable {
     clip: true
     ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
+    LanguageDialog {
+        id: languageDialog
+        roles: page.roles
+    }
+
     ColumnLayout {
         id: col
         y: 8
@@ -26,14 +31,27 @@ Flickable {
             title: qsTr("Language")
             summary: qsTr("Language of this app.")
 
-            FilledComboBox {
+            Button {
+                id: languageButton
                 Layout.alignment: Qt.AlignVCenter
-                roles: page.roles
-                implicitWidth: 170
+                text: Language.locale === "en" ? "English" : "繁體中文"
                 Accessible.name: qsTr("Language")
-                model: ["繁體中文", "English"]
-                currentIndex: Language.locale === "en" ? 1 : 0
-                onActivated: index => Language.locale = index === 1 ? "en" : "zh_TW"
+                onClicked: languageDialog.open()
+                contentItem: Text {
+                    text: languageButton.text
+                    font.pixelSize: 14
+                    color: page.roles.onSecondaryContainer
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    implicitWidth: 170
+                    implicitHeight: 34
+                    radius: 6
+                    color: page.roles.secondaryContainer
+                    border.width: languageButton.visualFocus ? 1 : 0
+                    border.color: page.roles.primary
+                }
             }
         }
 

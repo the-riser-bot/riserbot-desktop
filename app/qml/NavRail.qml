@@ -1,4 +1,4 @@
-// 左側導覽卡：四個圖示按鈕（連線、這台電腦、一般、快速啟動），選中者底色 secondaryContainer；按下時發出 selected(index)。
+// 左側導覽卡：五個圖示按鈕（連線、這台電腦、一般、快速啟動、除錯），選中者底色 secondaryContainer；按下時發出 selected(index)。
 // 每個按鈕是 AbstractButton：可用 Tab 聚焦，Space／Return／Enter 觸發，焦點時外框 2 px primary。
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -13,7 +13,8 @@ Rectangle {
         { icon: "wifi", label: qsTr("Connection") },
         { icon: "monitor", label: qsTr("This PC") },
         { icon: "sliders", label: qsTr("General") },
-        { icon: "apps", label: qsTr("Quick launch") }
+        { icon: "apps", label: qsTr("Quick launch") },
+        { icon: "menu", label: qsTr("Debug") }
     ]
     signal selected(int index)
 

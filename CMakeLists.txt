@@ -116,6 +116,10 @@ if(WIN32)
         app/qml/FieldBox.qml
         app/qml/FilledComboBox.qml
         app/qml/UsageBar.qml
+        app/qml/AppDialog.qml
+        app/qml/LanguageDialog.qml
+        app/qml/StatusPanel.qml
+        app/qml/DebugPage.qml
         app/qml/Icon.qml)
     foreach(f ${RB_APP_QML})
         get_filename_component(n ${f} NAME)
@@ -137,6 +141,8 @@ if(WIN32)
             app/LocaleManager.h
             app/LocaleManager.cpp
             app/LauncherQml.h
+            app/TrafficLog.h
+            app/TrafficLog.cpp
     )
 
     qt_add_translations(riserbot-desktop

@@ -7,11 +7,10 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import RiserBotDesktop
 
-Dialog {
+AppDialog {
     id: dlg
 
-    // 由上層傳入的配色（Palette.js 的 roles）與錯誤碼對應的文字函式
-    required property var roles
+    // 由上層傳入的錯誤碼對應文字函式（配色 roles 由 AppDialog 宣告）
     required property var errorText
     property string editId: ""
     property var originalArgs: []
@@ -55,15 +54,8 @@ Dialog {
         else message.text = errorText(Launcher.lastError)
     }
 
-    modal: true
-    anchors.centerIn: Overlay.overlay
     width: Math.min(460, Overlay.overlay ? Overlay.overlay.width - 32 : 460)
     title: editId === "" ? qsTr("Add app") : qsTr("Edit app")
-    padding: 20
-    background: Rectangle {
-        radius: 16
-        color: dlg.roles.surfaceContainerHigh
-    }
 
     FileDialog {
         id: picker
@@ -106,7 +98,7 @@ Dialog {
                 id: pathField
                 Layout.fillWidth: true
                 roles: dlg.roles
-                placeholderText: qsTr("C:\\path\\app.exe or steam://open/main")
+                hint: qsTr("C:\\path\\app.exe or steam://open/main")
                 Accessible.name: qsTr("Program, shortcut or link")
             }
             Button {

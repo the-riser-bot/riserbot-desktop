@@ -1,4 +1,5 @@
-// 主視窗（框架）：上方標題列（齒輪、「RiserBot - 分類」、連線狀態圖示），左側導覽卡，右側內容卡放四個分頁。
+// 主視窗（框架）：上方標題列（齒輪、「RiserBot - 分類」、連線狀態圖示），左側導覽卡，右側內容卡放五個分頁，
+// 底部是狀態列。
 // 配色取自 external/ui-common 的 Palette.js（藍色，跟隨系統深淺）。
 import QtQuick
 import QtQuick.Controls
@@ -15,10 +16,10 @@ ApplicationWindow {
     // 起始分頁（--page，供截圖用）與目前分頁
     property int startPage: 0
     property int page: startPage
-    readonly property var pageTitles: [qsTr("Connection"), qsTr("This PC"), qsTr("General"), qsTr("Quick launch")]
+    readonly property var pageTitles: [qsTr("Connection"), qsTr("This PC"), qsTr("General"), qsTr("Quick launch"), qsTr("Debug")]
 
-    width: 800
-    height: 480
+    width: 1024
+    height: 700
     minimumWidth: 640
     minimumHeight: 420
     visible: true
@@ -70,7 +71,7 @@ ApplicationWindow {
         anchors.leftMargin: 12
         anchors.top: header.bottom
         anchors.topMargin: 12
-        anchors.bottom: parent.bottom
+        anchors.bottom: statusPanel.top
         anchors.bottomMargin: 12
         width: 64
         roles: win.roles
@@ -85,7 +86,7 @@ ApplicationWindow {
         anchors.rightMargin: 12
         anchors.top: header.bottom
         anchors.topMargin: 12
-        anchors.bottom: parent.bottom
+        anchors.bottom: statusPanel.top
         anchors.bottomMargin: 12
         radius: 12
         color: win.roles.surfaceContainer
@@ -95,10 +96,27 @@ ApplicationWindow {
             anchors.fill: parent
             currentIndex: win.page
 
-            ConnectionPage { roles: win.roles }
+            ConnectionPage {
+                id: connectionPage
+                roles: win.roles
+            }
             PcPage { roles: win.roles }
             GeneralPage { roles: win.roles }
             LauncherPage { roles: win.roles }
+            DebugPage { roles: win.roles }
         }
+    }
+
+    StatusPanel {
+        id: statusPanel
+        anchors.left: parent.left
+        anchors.leftMargin: 12
+        anchors.right: parent.right
+        anchors.rightMargin: 12
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 12
+        roles: win.roles
+        stateText: connectionPage.stateText(Connection.state)
+        errorText: Connection.error !== "" ? connectionPage.errorText(Connection.error) : ""
     }
 }
