@@ -16,6 +16,7 @@ Needs Qt 6.5+ with Qt WebSockets (verified with 6.8.3 MinGW). From the repo root
 ```powershell
 .\scripts\dev.ps1                 # build and run
 .\scripts\dev.ps1 -Test -NoRun    # build and test
+.\scripts\deploy.ps1              # package as a zip in dist\
 ```
 The script looks for Qt in `C:\Compiler\Qt`, version `6.8.3`; override with `RISERBOT_QT_ROOT` / `RISERBOT_QT_VER`.
 

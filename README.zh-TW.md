@@ -16,6 +16,7 @@ git clone --recursive https://github.com/the-riser-bot/riserbot-desktop.git
 ```powershell
 .\scripts\dev.ps1                 # 建置並執行
 .\scripts\dev.ps1 -Test -NoRun    # 建置並測試
+.\scripts\deploy.ps1              # 打包成 dist\ 下的 zip
 ```
 腳本預設在 `C:\Compiler\Qt` 找 Qt `6.8.3`；可用 `RISERBOT_QT_ROOT`／`RISERBOT_QT_VER` 指定。
 
