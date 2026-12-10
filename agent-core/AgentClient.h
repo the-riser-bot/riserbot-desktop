@@ -1,4 +1,4 @@
-// 桌面端到 riserbotd 的 WebSocket 客戶端（協定：shared/contracts/agent.schema.json）。
+// 桌面端到 riserbotd 的 WebSocket 客戶端（協定：external/contracts/agent.schema.json）。
 // 呼叫端用 open() 給網址與 token；連上並通過驗證後 state() 變成 Online，之後可用 sendStatus() 送狀態。
 // 斷線會自動以退避重連；token 或協定版本被拒時停下來，等呼叫端再次 open()。
 #ifndef RISERBOT_AGENT_AGENTCLIENT_H_

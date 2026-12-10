@@ -1,5 +1,5 @@
 // 主視窗（框架）：上方標題列（齒輪、「RiserBot - 分類」、連線狀態圖示），左側導覽卡，右側內容卡放四個分頁。
-// 配色取自 device/frontend 的 Palette.js（藍色，跟隨系統深淺）。
+// 配色取自 external/ui-common 的 Palette.js（藍色，跟隨系統深淺）。
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material

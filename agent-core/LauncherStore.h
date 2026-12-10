@@ -3,7 +3,7 @@
 //
 // 檔案格式（JSON 陣列，最多 24 個）：
 //   [{"id":"calc","name":"計算機","icon":"calc","path":"calc.exe","args":[]}]
-// id 為 ^[a-z0-9][a-z0-9_-]{0,31}$；name 1–24 字元；icon 為 device/frontend/icons/ 的檔名（不含 .svg）；
+// id 為 ^[a-z0-9][a-z0-9_-]{0,31}$；name 1–24 字元；icon 為 external/ui-common/scripts/icons.json 裡的圖示名稱；
 // path 是可執行檔（絕對路徑，或在 PATH 裡的名稱）、.lnk 捷徑，或 URI（steam://open/main）；args 只對可執行檔有效，可省略。
 // 不合法的項目會略過並記 log。設定頁透過 setApps() 寫回同一個檔案。
 #ifndef RISERBOT_AGENT_LAUNCHERSTORE_H_

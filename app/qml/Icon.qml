@@ -1,4 +1,4 @@
-// 圖示：Material Symbols Rounded 字型的字形，依 app 內部名稱查 IconGlyphs.js（與 device/frontend 相同的圖示表）。
+// 圖示：Material Symbols Rounded 字型的字形，依 app 內部名稱查 IconGlyphs.js（external/ui-common，與 riserbot-frontend 共用的圖示表）。
 import QtQuick
 import "IconGlyphs.js" as G
 

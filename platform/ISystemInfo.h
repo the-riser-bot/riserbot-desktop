@@ -5,7 +5,7 @@
 
 #include <optional>
 
-// 一次採樣。欄位與單位同 shared/contracts/agent.schema.json 的 status。
+// 一次採樣。欄位與單位同 external/contracts/agent.schema.json 的 status。
 struct SystemSample {
     double cpu = 0;          // %
     double gpu = 0;          // %，讀不到為 0

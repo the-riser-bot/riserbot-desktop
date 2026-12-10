@@ -1,4 +1,4 @@
-// 設定列（對應 device/frontend 的 SettingItem）：左側 24 px 圖示（x=16）、標題 16 px、副標 14 px；
+// 設定列（對應 riserbot-frontend 的 SettingItem）：左側 24 px 圖示（x=16）、標題 16 px、副標 14 px；
 // 有副標高 72，否則 56。右側是控制項插槽（放進來的子物件排在右側）。列之間不畫框線。
 import QtQuick
 import QtQuick.Layouts

@@ -1,0 +1,6 @@
+[submodule "external/contracts"]
+	path = external/contracts
+	url = ../riserbot-contracts
+[submodule "external/ui-common"]
+	path = external/ui-common
+	url = ../riserbot-ui-common

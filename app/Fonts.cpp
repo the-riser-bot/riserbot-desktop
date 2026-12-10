@@ -1,5 +1,5 @@
-// 字型載入：西文用 Google Sans Flex，圖示用 Material Symbols Rounded，兩者都以 Qt 資源嵌入（不複製到 desktop/）。
-// 中文用系統的繁體中文字型，偏好清單與 device/frontend 相同；找不到時改用任何繁體中文字型。
+// 字型載入：西文用 Google Sans Flex，圖示用 Material Symbols Rounded，兩者都以 Qt 資源嵌入（取自 external/ui-common，本 repo 不另存一份）。
+// 中文用系統的繁體中文字型，偏好清單與 riserbot-frontend 相同；找不到時改用任何繁體中文字型。
 //
 //   loadAppFonts(app)
 //        |
@@ -23,12 +23,12 @@
 
 namespace {
 
-// 別名與 desktop/CMakeLists.txt（桌面版根目錄）的 QT_RESOURCE_ALIAS 相同；RESOURCES 放在模組的資源路徑下
+// 別名與根目錄 CMakeLists.txt 的 QT_RESOURCE_ALIAS 相同；RESOURCES 放在模組的資源路徑下
 const char kLatinFamily[] = "Google Sans Flex";
 const char kLatinFontResource[] = ":/qt/qml/RiserBotDesktop/GoogleSansFlex.ttf";
 const char kIconFontResource[] = ":/qt/qml/RiserBotDesktop/MaterialSymbolsRounded.ttf";
 
-// 中文字型的偏好順序，與 device/frontend/src/main.cpp 相同
+// 中文字型的偏好順序，與 riserbot-frontend 的 src/main.cpp 相同
 const char *const kCjkPreferred[] = {"Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei UI",
                                     "WenQuanYi Zen Hei", "WenQuanYi Micro Hei", "Droid Sans Fallback",
                                     "AR PL UMing TW"};

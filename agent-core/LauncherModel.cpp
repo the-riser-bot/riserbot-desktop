@@ -12,7 +12,7 @@ namespace {
 struct Template {
     const char *key, *name, *icon, *path;
 };
-// 圖示名稱必須在 device/frontend/qml/components/IconGlyphs.js 裡。
+// 圖示名稱必須在 external/ui-common/qml/IconGlyphs.js 裡。
 const Template kTemplates[] = {
     {"calc", QT_TRANSLATE_NOOP("LauncherModel", "Calculator"), "calc", "calc.exe"},
     {"notepad", QT_TRANSLATE_NOOP("LauncherModel", "Notepad"), "note", "notepad.exe"},

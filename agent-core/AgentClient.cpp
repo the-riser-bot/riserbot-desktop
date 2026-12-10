@@ -35,7 +35,7 @@
 #include <QWebSocket>
 
 namespace {
-// 協定 v1 的固定值（shared/contracts/agent.schema.json）。
+// 協定 v1 的固定值（external/contracts/agent.schema.json）。
 const int kProto = 1;
 const int kMaxMessageBytes = 4096;
 // 重連退避（毫秒）：0.5、1、2、5 秒；超過最後一格就一直用最後一格。

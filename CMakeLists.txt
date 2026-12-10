@@ -4,6 +4,12 @@ project(riserbot-desktop VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Singleton.h, Palette.js, the icon table and the fonts are shared with the Pi UI through a git submodule
+set(RB_UI_COMMON ${CMAKE_CURRENT_SOURCE_DIR}/external/ui-common)
+if(NOT EXISTS ${RB_UI_COMMON}/src/Singleton.h)
+    message(FATAL_ERROR "external/ui-common is missing. Run: git submodule update --init")
+endif()
+
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Network WebSockets)
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -59,7 +65,7 @@ if(WIN32)
     # WinControl: Core Audio (ole32), DDC/CI brightness (dxva2), power (powrprof, advapi32), SendInput (user32)
     target_link_libraries(platformwin PUBLIC Qt6::Core pdh iphlpapi ole32 oleaut32 dxva2 powrprof advapi32 user32 shell32)
 
-    # Desktop GUI. The view models reuse the frontend's Singleton.h; Palette.js is shared, not copied.
+    # Desktop GUI. The view models use Singleton.h from ui-common; Palette.js is shared, not copied.
     # Widgets is used only for QSystemTrayIcon / QMenu (QApplication is needed for them).
     qt_add_executable(riserbot-desktop
         app/main.cpp
@@ -71,28 +77,29 @@ if(WIN32)
         app/TrayIcon.cpp
     )
     set_target_properties(riserbot-desktop PROPERTIES WIN32_EXECUTABLE TRUE)
-    target_include_directories(riserbot-desktop PRIVATE app ${CMAKE_CURRENT_SOURCE_DIR}/../device/frontend/src)
+    target_include_directories(riserbot-desktop PRIVATE app ${RB_UI_COMMON}/src)
 
     # Palette.js is a plain resource (not a QML file): it sits outside this folder, so it is not compiled
     # as QML. Its alias puts it next to Main.qml, so `import "Palette.js"` resolves.
-    set(RB_APP_PALETTE ${CMAKE_CURRENT_SOURCE_DIR}/../device/frontend/qml/theme/Palette.js)
+    set(RB_APP_PALETTE ${RB_UI_COMMON}/qml/Palette.js)
     set_source_files_properties(${RB_APP_PALETTE} PROPERTIES QT_RESOURCE_ALIAS Palette.js)
 
-    # Fonts and the icon table are embedded from device/frontend (not copied here); aliases put them at the module root.
+    # Fonts and the icon table are embedded from external/ui-common (not copied here); aliases put them at the module root.
     # Fonts.cpp loads the .ttf files by these names. Licence texts are embedded alongside them.
-    set(RB_FRONTEND_FONTS ${CMAKE_CURRENT_SOURCE_DIR}/../device/frontend/fonts)
+    set(RB_UI_FONTS ${RB_UI_COMMON}/fonts)
+    set(RB_APP_ICONS ${RB_UI_COMMON}/qml/IconGlyphs.js)
     set(RB_APP_RES
         ${RB_APP_PALETTE}
-        ${RB_FRONTEND_FONTS}/GoogleSansFlex.ttf
-        ${RB_FRONTEND_FONTS}/MaterialSymbolsRounded.ttf
-        ${RB_FRONTEND_FONTS}/licenses/GoogleSansFlex_OFL.txt
-        ${RB_FRONTEND_FONTS}/licenses/MaterialSymbols_Apache2_LICENSE.txt
-        ${CMAKE_CURRENT_SOURCE_DIR}/../device/frontend/qml/components/IconGlyphs.js)
-    set_source_files_properties(${RB_FRONTEND_FONTS}/GoogleSansFlex.ttf PROPERTIES QT_RESOURCE_ALIAS GoogleSansFlex.ttf)
-    set_source_files_properties(${RB_FRONTEND_FONTS}/MaterialSymbolsRounded.ttf PROPERTIES QT_RESOURCE_ALIAS MaterialSymbolsRounded.ttf)
-    set_source_files_properties(${RB_FRONTEND_FONTS}/licenses/GoogleSansFlex_OFL.txt PROPERTIES QT_RESOURCE_ALIAS GoogleSansFlex_OFL.txt)
-    set_source_files_properties(${RB_FRONTEND_FONTS}/licenses/MaterialSymbols_Apache2_LICENSE.txt PROPERTIES QT_RESOURCE_ALIAS MaterialSymbols_Apache2_LICENSE.txt)
-    set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/../device/frontend/qml/components/IconGlyphs.js PROPERTIES QT_RESOURCE_ALIAS IconGlyphs.js)
+        ${RB_UI_FONTS}/GoogleSansFlex.ttf
+        ${RB_UI_FONTS}/MaterialSymbolsRounded.ttf
+        ${RB_UI_FONTS}/licenses/GoogleSansFlex_OFL.txt
+        ${RB_UI_FONTS}/licenses/MaterialSymbols_Apache2_LICENSE.txt
+        ${RB_APP_ICONS})
+    set_source_files_properties(${RB_UI_FONTS}/GoogleSansFlex.ttf PROPERTIES QT_RESOURCE_ALIAS GoogleSansFlex.ttf)
+    set_source_files_properties(${RB_UI_FONTS}/MaterialSymbolsRounded.ttf PROPERTIES QT_RESOURCE_ALIAS MaterialSymbolsRounded.ttf)
+    set_source_files_properties(${RB_UI_FONTS}/licenses/GoogleSansFlex_OFL.txt PROPERTIES QT_RESOURCE_ALIAS GoogleSansFlex_OFL.txt)
+    set_source_files_properties(${RB_UI_FONTS}/licenses/MaterialSymbols_Apache2_LICENSE.txt PROPERTIES QT_RESOURCE_ALIAS MaterialSymbols_Apache2_LICENSE.txt)
+    set_source_files_properties(${RB_APP_ICONS} PROPERTIES QT_RESOURCE_ALIAS IconGlyphs.js)
 
     # QML files are also placed at the module root (no folder), so they import each other by file name
     set(RB_APP_QML
@@ -139,7 +146,7 @@ if(WIN32)
     target_link_libraries(riserbot-desktop PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Widgets agentcore platformwin user32)
 
     # 字型授權文字也複製到執行檔旁的 licenses/ 資料夾，讓使用者可直接閱讀（資源內仍保留一份）
-    set(RB_FONT_LICENSES ${RB_FRONTEND_FONTS}/licenses)
+    set(RB_FONT_LICENSES ${RB_UI_FONTS}/licenses)
     add_custom_command(TARGET riserbot-desktop POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:riserbot-desktop>/licenses"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different

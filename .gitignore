@@ -8,8 +8,6 @@ CMakeUserPresets.json
 CMakeLists.txt.user*
 *.o
 *.obj
-*.elf
-*.map
 
 # Qt
 *.qmlc
@@ -20,22 +18,10 @@ CMakeLists.txt.user*
 .moc/
 .uic/
 
-# STM32 / embedded
-.settings/
-Debug/
-Release/
-
-# Python (console tools)
+# Python (scripts under .claude/skills)
 __pycache__/
 *.pyc
 .venv/
-
-# KiCad
-*-backups/
-*.kicad_prl
-fp-info-cache
-_autosave-*
-*.bak
 
 # Secrets and local config
 config.json
@@ -44,7 +30,7 @@ config.json
 *.key
 secrets/
 
-# Screenshots from dev scripts
+# Screenshots from --screenshot
 shot*.png
 
 # Editors / OS

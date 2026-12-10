@@ -1,5 +1,5 @@
 // 本機狀態的 ViewModel：attach() 後立刻取一次樣本，之後每秒一次；每次取樣更新 QML 屬性並發出 sampled()。
-// 容量文字的規則與 device/frontend 的 PcViewModel::capacityText 相同（總量超過 128 GB 改用 TB、兩位小數）。
+// 容量文字的規則與 riserbot-frontend 的 PcViewModel::capacityText 相同（總量超過 128 GB 改用 TB、兩位小數）。
 //
 //   attach(info): 存下採樣器 -> 啟動 1 秒計時器 -> tick()
 //        |
