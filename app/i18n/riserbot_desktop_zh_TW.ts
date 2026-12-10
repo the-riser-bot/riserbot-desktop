@@ -141,39 +141,39 @@
     <message>
         <location filename="../qml/LauncherEditDialog.qml" line="+61"/>
         <source>Add app</source>
-        <translation type="unfinished"></translation>
+        <translation>新增應用程式</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Edit app</source>
-        <translation type="unfinished"></translation>
+        <translation>編輯應用程式</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Choose a program or shortcut</source>
-        <translation type="unfinished"></translation>
+        <translation>選擇程式或捷徑</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Programs and shortcuts (*.exe *.lnk)</source>
-        <translation type="unfinished"></translation>
+        <translation>程式與捷徑 (*.exe *.lnk)</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>所有檔案 (*)</translation>
     </message>
     <message>
         <location line="+14"/>
         <location line="+9"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>名稱</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+12"/>
         <source>Program, shortcut or link</source>
-        <translation type="unfinished"></translation>
+        <translation>程式、捷徑或連結</translation>
     </message>
     <message>
         <location line="-1"/>
@@ -183,33 +183,33 @@
     <message>
         <location line="+4"/>
         <source>Browse…</source>
-        <translation type="unfinished"></translation>
+        <translation>瀏覽…</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Arguments (separated by spaces)</source>
-        <translation type="unfinished"></translation>
+        <translation>啟動參數（以空格分隔）</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Arguments</source>
-        <translation type="unfinished"></translation>
+        <translation>啟動參數</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+9"/>
         <source>Icon</source>
-        <translation type="unfinished"></translation>
+        <translation>圖示</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>儲存</translation>
     </message>
 </context>
 <context>
@@ -230,99 +230,99 @@
     <message>
         <location filename="../qml/LauncherPage.qml" line="+22"/>
         <source>The list is full (%1 apps at most).</source>
-        <translation type="unfinished"></translation>
+        <translation>清單已滿（最多 %1 個）。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Check the name (1–24 characters), the path or link, and the icon.</source>
-        <translation type="unfinished"></translation>
+        <translation>請檢查名稱（1–24 個字元）、路徑或連結，以及圖示。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Could not save launcher.json.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法儲存 launcher.json。</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+1"/>
         <source>That app no longer exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>這個應用程式已不存在。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Windows could not start it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Windows 無法啟動它。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Started.</source>
-        <translation type="unfinished"></translation>
+        <translation>已啟動。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>That program or link was not found on this PC.</source>
-        <translation type="unfinished"></translation>
+        <translation>這台電腦上找不到該程式或連結。</translation>
     </message>
     <message>
         <location line="+23"/>
         <location line="+104"/>
         <source>Add from template</source>
-        <translation type="unfinished"></translation>
+        <translation>從範本加入</translation>
     </message>
     <message>
         <location line="-96"/>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>自訂</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>List full</source>
-        <translation type="unfinished"></translation>
+        <translation>清單已滿</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1 / %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 / %2</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>No apps yet. Add one from a template or choose your own.</source>
-        <translation type="unfinished"></translation>
+        <translation>尚未加入應用程式。請從範本加入或自行選擇。</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Move up</source>
-        <translation type="unfinished"></translation>
+        <translation>上移</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Move down</source>
-        <translation type="unfinished"></translation>
+        <translation>下移</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Test</source>
-        <translation type="unfinished"></translation>
+        <translation>測試</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>編輯</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>移除</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>No more installed apps were found. Use Custom to add one.</source>
-        <translation type="unfinished"></translation>
+        <translation>找不到其他已安裝的應用程式，請用「自訂」新增。</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Add</source>
-        <translation type="unfinished"></translation>
+        <translation>加入</translation>
     </message>
 </context>
 <context>
@@ -345,7 +345,7 @@
     <message>
         <location line="+0"/>
         <source>Quick launch</source>
-        <translation type="unfinished"></translation>
+        <translation>快速啟動</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -378,7 +378,7 @@
     <message>
         <location line="+1"/>
         <source>Quick launch</source>
-        <translation type="unfinished"></translation>
+        <translation>快速啟動</translation>
     </message>
 </context>
 <context>
