@@ -13,6 +13,8 @@
 //     |
 //     v
 //   回傳 SystemSample（溫度留空）
+//
+//   info()  登錄檔（CPU、作業系統）+ GetComputerNameExW + EnumDisplayDevicesW（主要顯示卡） -> PcInfo
 #include "WinSystemInfo.h"
 
 #ifndef _WIN32_WINNT
@@ -46,6 +48,7 @@ constexpr double kBytesPerGB = 1073741824.0;
 constexpr double kBytesPerMB = 1048576.0;
 constexpr int kDriveLetterCount = 26;
 constexpr double kMaxPercent = 100.0;
+constexpr int kFirstWindows11Build = 22000;
 // PDH 英文計數器路徑；使用 English 版本 API，避免系統語言不同導致找不到計數器。
 constexpr wchar_t kGpuCounterPath[] = L"\\GPU Engine(*)\\Utilization Percentage";
 // 實例名稱形如 pid_1234_luid_0x..._phys_0_eng_0_engtype_3D；luid 之後才代表同一個實體引擎。
@@ -103,7 +106,57 @@ void fillDisk(SystemSample *s) {
     s->diskUsedGB = usedBytes / kBytesPerGB;
 }
 
+// 讀 HKLM 下的字串值；讀不到回空字串。
+QString registryText(const wchar_t *key, const wchar_t *value) {
+    wchar_t buf[256] = {};
+    DWORD bytes = sizeof(buf);
+    if (RegGetValueW(HKEY_LOCAL_MACHINE, key, value, RRF_RT_REG_SZ, nullptr, buf, &bytes) != ERROR_SUCCESS) {
+        return QString();
+    }
+    return QString::fromWCharArray(buf).trimmed();
+}
+
+QString computerName() {
+    wchar_t buf[256] = {};
+    DWORD len = 256;
+    if (!GetComputerNameExW(ComputerNamePhysicalDnsHostname, buf, &len)) {
+        return QString();
+    }
+    return QString::fromWCharArray(buf, static_cast<int>(len));
+}
+
+// 主要螢幕所接的顯示卡。
+QString primaryGpuName() {
+    DISPLAY_DEVICEW device{};
+    device.cb = sizeof(device);
+    for (DWORD i = 0; EnumDisplayDevicesW(nullptr, i, &device, 0); ++i) {
+        if (device.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE) {
+            return QString::fromWCharArray(device.DeviceString).trimmed();
+        }
+    }
+    return QString();
+}
+
+// 例如 "Windows 11 Pro 23H2"。Windows 11 的 ProductName 仍寫 "Windows 10"，要依組建編號改正。
+QString osName() {
+    const wchar_t *key = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
+    QString name = registryText(key, L"ProductName");
+    if (registryText(key, L"CurrentBuildNumber").toInt() >= kFirstWindows11Build) {
+        name.replace(QStringLiteral("Windows 10"), QStringLiteral("Windows 11"));
+    }
+    return QStringLiteral("%1 %2").arg(name, registryText(key, L"DisplayVersion")).trimmed();
+}
+
 }  // namespace
+
+PcInfo WinSystemInfo::info() {
+    PcInfo info;
+    info.name = computerName();
+    info.cpu = registryText(L"HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", L"ProcessorNameString");
+    info.gpu = primaryGpuName();
+    info.os = osName();
+    return info;
+}
 
 WinSystemInfo::WinSystemInfo() {
     // 程序級設定：找不到磁碟等情況不跳出錯誤視窗，之後 GetDiskFreeSpaceExW 失敗只回傳錯誤碼。

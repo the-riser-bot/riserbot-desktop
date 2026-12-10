@@ -13,6 +13,16 @@ class TestSystemInfo : public QObject {
     Q_OBJECT
 
 private slots:
+    void infoReadsThisPc() {
+        WinSystemInfo sys;
+        const PcInfo info = sys.info();
+        qDebug() << "name" << info.name << "cpu" << info.cpu << "gpu" << info.gpu << "os" << info.os;
+        QVERIFY(!info.name.isEmpty());
+        QVERIFY(!info.cpu.isEmpty());
+        QVERIFY(info.os.startsWith(QStringLiteral("Windows")));
+        // GPU 名稱在沒有顯示裝置的環境（CI、遠端）可能是空的，只印出不檢查
+    }
+
     void smokeTest() {
         WinSystemInfo info;
 

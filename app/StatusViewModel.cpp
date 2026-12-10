@@ -1,7 +1,7 @@
 // 本機狀態的 ViewModel：attach() 後立刻取一次樣本，之後每秒一次；每次取樣更新 QML 屬性並發出 sampled()。
 // 容量文字的規則與 riserbot-frontend 的 PcViewModel::capacityText 相同（總量超過 128 GB 改用 TB、兩位小數）。
 //
-//   attach(info): 存下採樣器 -> 啟動 1 秒計時器 -> tick()
+//   attach(info): 存下採樣器 -> 讀一次電腦資訊 -> 啟動 1 秒計時器 -> tick()
 //        |
 //        v
 //   tick(): info->sample() -> m_sample
@@ -37,8 +37,15 @@ StatusViewModel::StatusViewModel(QObject *parent) : QObject(parent) {
 
 void StatusViewModel::attach(ISystemInfo *info) {
     m_info = info;
+    m_pcInfo = info->info();
+    emit infoChanged();
     m_timer.start();
     tick();
+}
+
+QString StatusViewModel::ramSize() const {
+    // 系統回報的總量會扣掉硬體保留的部分（32 GB 回報 31.9），四捨五入成整數
+    return m_sample.ramTotalGB > 0 ? QStringLiteral("%1 GB").arg(qRound(m_sample.ramTotalGB)) : QString();
 }
 
 double StatusViewModel::ram() const {

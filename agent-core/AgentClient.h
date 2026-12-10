@@ -4,6 +4,8 @@
 #ifndef RISERBOT_AGENT_AGENTCLIENT_H_
 #define RISERBOT_AGENT_AGENTCLIENT_H_
 
+#include <optional>
+
 #include <QJsonObject>
 #include <QObject>
 #include <QString>
@@ -40,6 +42,8 @@ public:
     void open(const QUrl &url, const QString &token);
     // 中斷並停止重試，同時清除錯誤。
     void close();
+    // 設定電腦資訊；之後每次握手成功就送一次 info。要在 open() 之前呼叫。
+    void setPcInfo(const PcInfo &info);
     // 送一筆 status；未 Online 時丟棄。
     void sendStatus(const SystemSample &s);
     // 送一則任意訊息（levels、launcher.catalog 等，控制功能用）；未 Online 時丟棄。
@@ -66,6 +70,7 @@ private:
     QWebSocket *m_socket = nullptr;
     QUrl m_url;
     QString m_token;
+    std::optional<PcInfo> m_pcInfo;
     State m_state = State::Idle;
     QString m_error;
     int m_attempt = 0;

@@ -127,6 +127,7 @@ int main(int argc, char *argv[]) {
     // 它持有主視窗的指標，必須在引擎還在時結束。採樣器與客戶端在引擎之前。
     AgentClient client;
     WinSystemInfo sysInfo;
+    client.setPcInfo(sysInfo.info());
     WinControl control;
     // 應用程式清單：%APPDATA%/RiserBot/riserbot-desktop/launcher.json（第一次執行會寫一份範例）
     LauncherStore launcher(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/launcher.json"));

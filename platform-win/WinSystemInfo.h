@@ -22,6 +22,9 @@ public:
     // 溫度欄位永遠留空（std::nullopt）。
     SystemSample sample() override;
 
+    // 電腦名稱、CPU、主要顯示卡、作業系統版本；來自登錄檔與 Win32 API。
+    PcInfo info() override;
+
 private:
     struct CpuTimes {
         uint64_t idle = 0;

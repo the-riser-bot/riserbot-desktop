@@ -14,6 +14,7 @@
 //   |                                        |
 //   v  hello.ack (proto 1)                   v  error auth_failed / proto_mismatch
 //   Online，啟動 ping 與 pong 看門狗   fail(code)：停止重試，state = Idle
+//   有 setPcInfo() 就送一次 info
 //   |
 //   |-- ping 計時到期：ping()
 //   |-- pong 看門狗到期（每次 pong 重新計時）：retry("timeout")
@@ -38,6 +39,8 @@ namespace {
 // 協定 v1 的固定值（external/contracts/agent.schema.json）。
 const int kProto = 1;
 const int kMaxMessageBytes = 4096;
+const int kMaxNameLength = 64;
+const int kMaxModelLength = 120;
 // 重連退避（毫秒）：0.5、1、2、5 秒；超過最後一格就一直用最後一格。
 const int kRetryDelaysMs[] = {500, 1000, 2000, 5000};
 const int kRetryDelayCount = static_cast<int>(std::size(kRetryDelaysMs));
@@ -50,6 +53,18 @@ double sanitize(double v) {
 // 溫度讀不到時送 JSON null（協定規定）。
 QJsonValue tempValue(const std::optional<int> &t) {
     return t ? QJsonValue(*t) : QJsonValue(QJsonValue::Null);
+}
+
+// info 的字串：控制字元換成空白、合併多餘空白、依協定上限截斷。
+QString infoText(const QString &text, int maxLength) {
+    QString clean = text;
+    for (QChar &c : clean) {
+        if (c.category() == QChar::Other_Control) c = QLatin1Char(' ');
+    }
+    clean = clean.simplified().left(maxLength);
+    // 不能把代理對切成一半
+    if (!clean.isEmpty() && clean.back().isHighSurrogate()) clean.chop(1);
+    return clean;
 }
 
 QString toCompactText(const QJsonObject &o) {
@@ -90,6 +105,10 @@ void AgentClient::close() {
     m_retryTimer.stop();
     dropSocket();
     setState(State::Idle, QString());
+}
+
+void AgentClient::setPcInfo(const PcInfo &info) {
+    m_pcInfo = info;
 }
 
 void AgentClient::sendStatus(const SystemSample &s) {
@@ -198,6 +217,15 @@ void AgentClient::onText(const QString &text) {
         m_pongTimer.start(m_timing.pongTimeoutMs);
         m_pingTimer.start();
         setState(State::Online, QString());
+        if (m_pcInfo) {
+            sendMessage({
+                {QStringLiteral("type"), QStringLiteral("info")},
+                {QStringLiteral("name"), infoText(m_pcInfo->name, kMaxNameLength)},
+                {QStringLiteral("cpu"), infoText(m_pcInfo->cpu, kMaxModelLength)},
+                {QStringLiteral("gpu"), infoText(m_pcInfo->gpu, kMaxModelLength)},
+                {QStringLiteral("os"), infoText(m_pcInfo->os, kMaxModelLength)},
+            });
+        }
         return;
     }
 

@@ -1,4 +1,4 @@
-// 這台電腦頁：CPU、GPU、記憶體、磁碟（副標為數值，右側細進度條）與下載、上傳速率（MB/s）。
+// 這台電腦頁：最上面是電腦資訊卡（名稱、CPU、GPU、RAM、系統），下面是 CPU、GPU、記憶體、磁碟（副標為數值，右側細進度條）與下載、上傳速率（MB/s）。
 // 數值每秒由 StatusViewModel 更新。
 import QtQuick
 import QtQuick.Controls
@@ -20,6 +20,14 @@ Flickable {
         y: 8
         width: page.width
         spacing: 0
+
+        PcInfoCard {
+            Layout.fillWidth: true
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+            Layout.bottomMargin: 8
+            roles: page.roles
+        }
 
         SettingRow {
             roles: page.roles

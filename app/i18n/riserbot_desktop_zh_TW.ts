@@ -382,6 +382,24 @@
     </message>
 </context>
 <context>
+    <name>PcInfoCard</name>
+    <message>
+        <location filename="../qml/PcInfoCard.qml"/>
+        <source>PC info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/PcInfoCard.qml"/>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../qml/PcInfoCard.qml"/>
+        <source>System</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PcPage</name>
     <message>
         <location filename="../qml/PcPage.qml" line="+28"/>

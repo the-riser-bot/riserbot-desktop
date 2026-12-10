@@ -58,6 +58,30 @@ private slots:
         QCOMPARE(m.value("gpuTemp").toInt(), 55);
     }
 
+    void infoIsSentAfterEveryHandshake() {
+        FakeAgentServer server(kToken);
+        QVERIFY(server.listen());
+        AgentClient client(nullptr, kFast);
+        PcInfo info;
+        info.name = QStringLiteral("DESKTOP-RISER");
+        info.cpu = QStringLiteral("  AMD\tRyzen 7 5800X ");   // 控制字元與頭尾空白要清掉
+        info.gpu = QString(200, QLatin1Char('g'));            // 超過上限要截斷
+        client.setPcInfo(info);
+        client.open(urlFor(server.port()), kToken);
+        QTRY_COMPARE(server.received().size(), 2);
+        const QJsonObject m = server.received().at(1);
+        QCOMPARE(m.keys().size(), 5);
+        QCOMPARE(m.value("type").toString(), QStringLiteral("info"));
+        QCOMPARE(m.value("name").toString(), QStringLiteral("DESKTOP-RISER"));
+        QCOMPARE(m.value("cpu").toString(), QStringLiteral("AMD Ryzen 7 5800X"));
+        QCOMPARE(m.value("gpu").toString().size(), 120);
+        QCOMPARE(m.value("os").toString(), QString());
+
+        server.dropClient();   // 重連後要再送一次
+        QTRY_COMPARE(server.received().size(), 4);
+        QCOMPARE(server.received().at(3).value("type").toString(), QStringLiteral("info"));
+    }
+
     void statusIsDroppedWhileNotOnline() {
         AgentClient client(nullptr, kFast);
         client.sendStatus({});   // 不應當掉

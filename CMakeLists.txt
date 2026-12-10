@@ -108,6 +108,7 @@ if(WIN32)
         app/qml/SettingRow.qml
         app/qml/ConnectionPage.qml
         app/qml/PcPage.qml
+        app/qml/PcInfoCard.qml
         app/qml/GeneralPage.qml
         app/qml/LauncherPage.qml
         app/qml/LauncherEditDialog.qml
